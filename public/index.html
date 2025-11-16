@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>XTTS Local Demo</title>
+  </head>
+  <body>
+    <h1>XTTS Local</h1>
+
+    <textarea id="text" rows="4" cols="60">
+Hola, esta es una prueba de síntesis de voz con XTTS corriendo localmente.
+    </textarea>
+    <br />
+    <label>
+      Idioma:
+      <input id="lang" value="es" />
+    </label>
+    <button id="speak">Generar audio</button>
+
+    <h2>Resultado:</h2>
+    <audio id="player" controls></audio>
+
+    <script>
+      const button = document.getElementById("speak");
+      const textArea = document.getElementById("text");
+      const langInput = document.getElementById("lang");
+      const player = document.getElementById("player");
+
+      button.addEventListener("click", async () => {
+        const text = textArea.value;
+        const language = langInput.value || "es";
+
+        const resp = await fetch("http://localhost:4000/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, language }),
+        });
+
+        if (!resp.ok) {
+          alert("Error generando audio");
+          return;
+        }
+
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+        player.play();
+      });
+    </script>
+  </body>
+</html>
